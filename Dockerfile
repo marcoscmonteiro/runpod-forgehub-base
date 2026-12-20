@@ -36,7 +36,6 @@ RUN apt-get update && \
         python3.12 \
         python3.12-venv \
         python3.12-dev \
-        python3-pip \
         build-essential \
         libssl-dev \
         wget \
@@ -66,7 +65,8 @@ RUN apt-get update && \
     rm -f /usr/lib/python3.12/EXTERNALLY-MANAGED && \
     update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.12 1 && \
     update-alternatives --set python3 /usr/bin/python3.12 && \
-    python3 -m pip install --no-cache-dir --upgrade pip setuptools wheel
+    curl -fsSL https://bootstrap.pypa.io/get-pip.py | python3 - --no-cache-dir && \
+    python3 -m pip install --no-cache-dir --upgrade setuptools wheel
 
 # ──────────────────────────────────────────────────────────────────────────────
 # 2. SSH setup (used by Pod mode)
