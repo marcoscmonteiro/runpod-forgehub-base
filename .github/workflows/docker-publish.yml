@@ -1,0 +1,127 @@
+name: Build and Publish Base Image
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Primary Docker tag (e.g. cu130-pt210, cu130-pt214, cu132-pt215)"
+        required: true
+        default: "cu130-pt210"
+        type: string
+      extra_tag:
+        description: "Optional additional tag (e.g. cu130)"
+        required: false
+        default: "cu130"
+        type: string
+      cuda_apt_dash:
+        description: "CUDA apt package suffix (e.g. 13-0, 13-2)"
+        required: true
+        default: "13-0"
+        type: string
+      cuda_index:
+        description: "PyTorch wheel index suffix (e.g. cu130, cu132)"
+        required: true
+        default: "cu130"
+        type: string
+      torch_version:
+        description: "Exact torch version"
+        required: true
+        default: "2.10.0+cu130"
+        type: string
+      torchvision_version:
+        description: "Exact torchvision version"
+        required: true
+        default: "0.25.0+cu130"
+        type: string
+      torchaudio_version:
+        description: "Exact torchaudio version"
+        required: true
+        default: "2.10.0+cu130"
+        type: string
+      comfyui_ref:
+        description: "ComfyUI git tag or branch"
+        required: true
+        default: "v0.49.3"
+        type: string
+      llama_cpp_wheel_url:
+        description: "Prebuilt llama-cpp-python wheel URL (leave empty to skip)"
+        required: false
+        default: "https://github.com/JamePeng/llama-cpp-python/releases/download/v0.4.11-cu130-linux-20261219/llama_cpp_python-0.4.11%2Bcu130-cp312-cp312-linux_x86_64.whl"
+        type: string
+
+concurrency:
+  group: base-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: marcoscmonteiro/runpod-forgehub-base
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Free disk space on runner
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME || 'marcoscmonteiro' }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+            ${{ vars.DOCKERHUB_USERNAME || 'marcoscmonteiro' }}/runpod-forgehub-base
+          tags: |
+            type=raw,value=${{ github.event.inputs.image_tag || 'cu130-pt210' }}
+            type=raw,value=${{ github.event.inputs.extra_tag }},enable=${{ github.event.inputs.extra_tag != '' }}
+            type=ref,event=tag
+            type=sha,prefix=sha-
+
+      - name: Build and push base image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            CUDA_APT_DASH=${{ github.event.inputs.cuda_apt_dash || '13-0' }}
+            CUDA_INDEX=${{ github.event.inputs.cuda_index || 'cu130' }}
+            TORCH_VERSION=${{ github.event.inputs.torch_version || '2.10.0+cu130' }}
+            TORCHVISION_VERSION=${{ github.event.inputs.torchvision_version || '0.25.0+cu130' }}
+            TORCHAUDIO_VERSION=${{ github.event.inputs.torchaudio_version || '2.10.0+cu130' }}
+            COMFYUI_REF=${{ github.event.inputs.comfyui_ref || 'v0.49.3' }}
+            LLAMA_CPP_WHEEL_URL=${{ github.event.inputs.llama_cpp_wheel_url || 'https://github.com/JamePeng/llama-cpp-python/releases/download/v0.4.11-cu130-linux-20261219/llama_cpp_python-0.4.11%2Bcu130-cp312-cp312-linux_x86_64.whl' }}
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:buildcache,mode=max
