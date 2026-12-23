@@ -58,7 +58,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: iviau-ai-studio/iviau-server-base
+  IMAGE_NAME: iviai-studio/iviai-server-base
 
 jobs:
   build-and-push:
@@ -99,16 +99,16 @@ jobs:
         with:
           images: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-            ${{ vars.DOCKERHUB_USERNAME || 'marcoscmonteiro' }}/iviau-server-base
+            ${{ vars.DOCKERHUB_USERNAME || 'marcoscmonteiro' }}/iviai-server-base
           tags: |
             type=raw,value=${{ github.event.inputs.image_tag || 'cu130-pt210' }}
             type=raw,value=${{ github.event.inputs.extra_tag }},enable=${{ github.event.inputs.extra_tag != '' }}
             type=ref,event=tag
             type=sha,prefix=sha-
           labels: |
-            org.opencontainers.image.title=iviau-server-base
-            org.opencontainers.image.description=Clean CUDA + PyTorch + ComfyUI base image for IVIAU AI Studio (iviau-server)
-            org.opencontainers.image.source=https://github.com/iviau-ai-studio/iviau-server-base
+            org.opencontainers.image.title=iviai-server-base
+            org.opencontainers.image.description=Clean CUDA + PyTorch + ComfyUI base image for IVIAI Studio (iviai-server)
+            org.opencontainers.image.source=https://github.com/iviai-studio/iviai-server-base
             org.opencontainers.image.licenses=Apache-2.0
 
       - name: Build and push base image

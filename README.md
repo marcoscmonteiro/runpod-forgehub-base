@@ -1,6 +1,6 @@
-# iviau-server-base
+# iviai-server-base
 
-Clean, provider-agnostic CUDA + PyTorch + ComfyUI base container image for [iviau-server](https://github.com/iviau-ai-studio/iviau-server) and **[IVIAU AI Studio](https://iviau.org)**.
+Clean, provider-agnostic CUDA + PyTorch + ComfyUI base container image for [iviai-server](https://github.com/iviai-studio/iviai-server) and **[IVIAI Studio](https://iviai.org)**.
 
 Designed to power GPU deployments across **RunPod** (Serverless & Pods) as well as future **Vast.ai** and self-hosted GPU servers, without unnecessary interactive notebook bloat (JupyterLab, FileBrowser).
 
@@ -20,17 +20,17 @@ Designed to power GPU deployments across **RunPod** (Serverless & Pods) as well 
 ## Registries
 
 Published via GitHub Actions (`.github/workflows/docker-publish.yml`) to:
-- **GHCR (primary):** `ghcr.io/iviau-ai-studio/iviau-server-base` (also stores `:buildcache`)
-- **Docker Hub (fast pull mirror):** `marcoscmonteiro/iviau-server-base`
+- **GHCR (primary):** `ghcr.io/iviai-studio/iviai-server-base` (also stores `:buildcache`)
+- **Docker Hub (fast pull mirror):** `marcoscmonteiro/iviai-server-base`
 
 Required repository/organization secrets & variables:
 - `secrets.DOCKERHUB_TOKEN`
 - `vars.DOCKERHUB_USERNAME` (optional, defaults to `marcoscmonteiro`)
 
-## Usage in `iviau-server`
+## Usage in `iviai-server`
 
 ```dockerfile
-ARG BASE_IMAGE=marcoscmonteiro/iviau-server-base:cu130-pt210
+ARG BASE_IMAGE=marcoscmonteiro/iviai-server-base:cu130-pt210
 FROM ${BASE_IMAGE}
 ```
 
@@ -57,4 +57,4 @@ Trigger **Actions → Build and Publish Base Image → Run workflow** with custo
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE) (`© 2026 Marcos C. Monteiro / IVIAU AI Studio`).
+Licensed under the [Apache License, Version 2.0](LICENSE) (`© 2026 Marcos C. Monteiro / IVIAI Studio`).

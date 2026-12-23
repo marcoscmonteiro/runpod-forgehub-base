@@ -1,4 +1,4 @@
-# iviau-server-base — Clean CUDA + PyTorch + ComfyUI base image for iviau-server (IVIAU AI Studio)
+# iviai-server-base — Clean CUDA + PyTorch + ComfyUI base image for iviai-server (IVIAI Studio)
 # Default target: Ubuntu 24.04 + Python 3.12 + CUDA 13.0 + PyTorch 2.10.0+cu130 + ComfyUI v0.49.3
 FROM ubuntu:24.04
 
